@@ -1,0 +1,19 @@
+# Pinned versions are those of the environment the nlpgpu SLURM jobs use (Python 3.13; see selfedit/phase0/slurm/env.sh).
+torch==2.13.0
+transformers==5.19.0
+accelerate==1.16.0
+vllm==0.32.0            # generation-only scripts; on nlpgpu set VLLM_USE_FLASHINFER_SAMPLER=0
+numpy==2.4.6
+scipy==1.18.1
+pandas==3.1.1
+tokenizers==0.23.3
+safetensors==0.8.0
+huggingface_hub==2.4.0
+requests==2.34.2
+
+# Not in that environment (these scripts ran elsewhere); versions were not recorded.
+scikit-learn            # p0_*.py, p1_gonogo.py, p47_lprobe.py, p49_dir1x.py, p52_borrowknow.py, posthoc/detect_*.py
+spacy                   # musique_edit/m1_units.py; also run: python -m spacy download en_core_web_sm
+flask                   # tracer_app/
+flask-cors              # tracer_app/
+waitress                # tracer_app/

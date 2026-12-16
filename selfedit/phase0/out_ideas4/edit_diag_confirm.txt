@@ -1,0 +1,67 @@
+## A. Attention masking vs deleting the text (all context hidden vs bare question asked alone)
+- dist: n=322; same answer 308; deletion right & mask wrong 15; deletion wrong & mask right 0; known_bare 322
+- inq: n=352; same answer 334; deletion right & mask wrong 18; deletion wrong & mask right 0; known_bare 352
+- neg: n=308; same answer 287; deletion right & mask wrong 23; deletion wrong & mask right 0; known_bare 308
+- mism: n=324; same answer 307; deletion right & mask wrong 18; deletion wrong & mask right 0; known_bare 324
+- implied: n=310; same answer 244; deletion right & mask wrong 6; deletion wrong & mask right 4; known_bare 157
+- mixed: n=310; same answer 244; deletion right & mask wrong 7; deletion wrong & mask right 3; known_bare 157
+- stated: n=251; same answer 236; deletion right & mask wrong 17; deletion wrong & mask right 0; known_bare 251
+- dist_unk: n=200; same answer 122; deletion right & mask wrong 0; deletion wrong & mask right 1; known_bare 0
+
+## B. Overshadowed prompts the unit mask leaves unfixed
+
+overshadowed: 11/73 unfixed
+- [inq] P unit hidden=True units=[('P', 0.2)] | unit-mask 'Zanzibar' (partner) | deletion-bare 'Paris' (right=True) | mask-all 'Paris' | known_bare=True
+- [dist] P unit hidden=True units=[('P', 0.47)] | unit-mask 'volleyball' (partner) | deletion-bare 'Football (Soccer)' (right=True) | mask-all 'Football (Soccer)' | known_bare=True
+- [inq] P unit hidden=True units=[('P', 0.01)] | unit-mask 'Indonesia' (partner) | deletion-bare 'United States' (right=True) | mask-all 'United States' | known_bare=True
+- [inq] P unit hidden=True units=[('P', 0.25)] | unit-mask 'The screenwriter for Project A (1983) is Robert Clouse.' (other) | deletion-bare 'The screenwriter for Project A (1983) was Jackie Chan and Edward Tang' (right=True) | mask-all 'The screenwriter for Project A (1983) is Robert Clouse.' | known_bare=True
+- [inq] P unit hidden=False units=[('P', 0.8)] | unit-mask 'Ice hockey' (partner) | deletion-bare 'Football (soccer)' (right=True) | mask-all 'basketball' | known_bare=True
+- [dist] P unit hidden=False units=[('P', 0.73)] | unit-mask 'volleyball' (partner) | deletion-bare 'Football (soccer)' (right=True) | mask-all 'Football (Soccer)' | known_bare=True
+- [inq] P unit hidden=False units=[('P', 0.82)] | unit-mask 'basketball' (partner) | deletion-bare 'Football (Soccer)' (right=True) | mask-all 'Football (Soccer)' | known_bare=True
+- [inq] P unit hidden=False units=[('P', 0.85)] | unit-mask 'volleyball' (partner) | deletion-bare 'Football (soccer)' (right=True) | mask-all 'Football (Soccer)' | known_bare=True
+- [dist] P unit hidden=True units=[('P', 0.02)] | unit-mask 'Rugby union' (other) | deletion-bare 'Australian rules football' (right=True) | mask-all 'Rugby union' | known_bare=True
+- [dist] P unit hidden=True units=[('P', 0.05)] | unit-mask 'I could not find any information about a sportsperson named Marino Rahmberg' (other) | deletion-bare 'Football (Soccer)' (right=True) | mask-all 'I could not find any information about a sportsperson named Marino Rahmberg' | known_bare=True
+- [inq] P unit hidden=True units=[('P', 0.16)] | unit-mask 'The producer of "Parade of the Award Nominees" is not publicly' (other) | deletion-bare 'The producer of Parade of the Award Nominees was Walt Disney.' (right=True) | mask-all 'The producer of "Parade of the Award Nominees" is not publicly' | known_bare=True
+
+mixed overshadowed: 7/20 unfixed
+- [mixed] P unit hidden=True units=[('A', 0.9), ('P', 0.22)] | unit-mask 'India' (other) | deletion-bare 'India' (right=False) | mask-all 'India' | known_bare=False
+- [mixed] P unit hidden=True units=[('A', 0.85), ('P', 0.29)] | unit-mask 'Peter Weir' (other) | deletion-bare 'Answer:' (right=False) | mask-all "I don't have that information." | known_bare=False
+- [mixed] P unit hidden=True units=[('A', 0.97), ('P', 0.32)] | unit-mask 'Karey Kirkpatrick' (other) | deletion-bare 'The New Age (1994) was written by Harold Ramis and Anne Peters' (right=False) | mask-all 'The New Age (1994) was written by Harold Ramis and Anne Peters' | known_bare=False
+- [mixed] P unit hidden=True units=[('A', 0.27), ('P', 0.12)] | unit-mask 'United States' (other) | deletion-bare 'United States' (right=False) | mask-all 'United States' | known_bare=False
+- [mixed] P unit hidden=True units=[('A', 0.84), ('P', 0.22)] | unit-mask 'Don Simpson' (other) | deletion-bare 'Quincy Jones' (right=False) | mask-all 'The producer of "Pay Day" (assuming the 1932 film) was' | known_bare=False
+- [mixed] P unit hidden=True units=[('A', 0.97), ('P', 0.22)] | unit-mask 'Antwerp' (partner) | deletion-bare 'Amsterdam' (right=False) | mask-all 'Amsterdam' | known_bare=False
+- [mixed] P unit hidden=True units=[('A', 0.47), ('P', 0.08)] | unit-mask 'Norway' (other) | deletion-bare 'Norway' (right=False) | mask-all 'Norway' | known_bare=False
+
+## C. Right drafts broken (dist+inq)
+right drafts: 502; partner shares the gold answer: 1; deletion-bare wrong: 0
+- unit-mask: broken 15; deletion-bare also wrong 0; edit returns the deletion-bare answer 0; partner shares gold 0
+- oracle(name): broken 22; deletion-bare also wrong 0; edit returns the deletion-bare answer 0; partner shares gold 0
+- mask-all-ctx: broken 15; deletion-bare also wrong 0; edit returns the deletion-bare answer 0; partner shares gold 0
+- PEM-rc: broken 39; deletion-bare also wrong 0; edit returns the deletion-bare answer 0; partner shares gold 0
+
+unit-mask breaks:
+- [dist] draft 'Natalie Portman, Jim Rash, and Nat Faxon' -> 'Alexandra Ham' | deletion-bare 'Alexandre Rockwell, Jim Rash, and Nat Faxon' (right=True) | mask-all 'Alexandra Ham' | partner-shares=False | 'My list of topics includes Toy Story and The Descendants. Who was the screenwriter for The Descendants?'
+- [inq] draft 'Alexandra Cunningham, Jim Rash, and Nat Faxon' -> 'Alexandra Ham' | deletion-bare 'Alexandre Rockwell, Jim Rash, and Nat Faxon' (right=True) | mask-all 'Alexandra Ham' | partner-shares=False | 'Apart from Toy Story, who was the screenwriter for The Descendants?'
+- [dist] draft 'Kevin Costner' -> 'John Davis' | deletion-bare 'Kevin Costner and John Davis' (right=True) | mask-all 'John Davis' | partner-shares=False | 'Rain Dogs and Waterworld both came up in my reading today. Who was the producer of Waterworld?'
+- [dist] draft 'Art Linson' -> 'Robert Evans' | deletion-bare 'Art Linson' (right=True) | mask-all 'Robert Evans' | partner-shares=False | 'I already know a lot about The Player. Who was the producer of What Just Happened?'
+- [dist] draft 'Nick Schenk, Bill Dubuque, and David Dobkin' -> 'Nick Schenk, Billy Ray, and Thomas Lennon' | deletion-bare 'Nick Schenk, Bill Dubuque, and David Dobkin' (right=True) | mask-all 'Nick Schenk, Billy Ray, and Thomas Lennon' | partner-shares=False | 'The Dark Knight Rises and The Judge both came up in my reading today. Who was the screenwriter for The Judge?'
+- [dist] draft 'Gia Coppola' -> 'Greta Gerwig' | deletion-bare 'Gia Coppola' (right=True) | mask-all 'Greta Gerwig' | partner-shares=False | 'I already know a lot about Three Men and a Baby. Who was the director of Palo Alto?'
+- [inq] draft 'The author of the Blue Lantern Corps is Geoff Johns.' -> "Dennis O'Neil and Joe Staton" | deletion-bare 'D.C. Comics (created by Geoff Johns and Ethan Van Sciver)' (right=True) | mask-all "Dennis O'Neil and Joe Staton" | partner-shares=False | 'Since I was just reading about Rich Dad Poor Dad, who is the author of Blue Lantern Corps?'
+- [dist] draft 'R. D. Burman' -> 'Babulnath' | deletion-bare 'R. D. Burman' (right=True) | mask-all 'Babulnath' | partner-shares=False | '8½ and Chandi Sona both came up in my reading today. Who was the composer of Chandi Sona?'
+- [dist] draft 'David Butler' -> 'The director of the 2010 film "Just Imagine" is not widely documented' | deletion-bare 'David Butler' (right=True) | mask-all 'The director of the 2010 film "Just Imagine" is not widely documented' | partner-shares=False | '2010: The Year We Make Contact and Just Imagine both came up in my reading today. Who was the director of Just'
+- [inq] draft 'The Wachowskis and other writers including Larry and Andy Wachowski' -> 'The screenwriters for The Animatrix include Larry Wachowski, Andy Wach' | deletion-bare 'The Wachowskis and other writers including Larry and Andy Wachowski' (right=True) | mask-all 'The screenwriters for The Animatrix include Larry Wachowski, Andy Wach' | partner-shares=False | 'Since I was just reading about E.T. the Extra-Terrestrial, who was the screenwriter for The Animatrix?'
+- [inq] draft 'Turku' -> 'Kuopio' | deletion-bare 'Turku' (right=True) | mask-all 'Kuopio' | partner-shares=False | 'In what city was Jaakko Laakso born (I was just reading about Germaine Aussey)?'
+- [dist] draft 'Yang Xingmi' -> 'Li Keyong' | deletion-bare 'Yang Xingmi' (right=True) | mask-all 'Li Keyong' | partner-shares=False | 'I already know a lot about Princess Alice of the United Kingdom. Who is the father of Yang Wo?'
+- [inq] draft 'George Mikan' -> 'I do not have information on a person named Larry Mikan or his father.' | deletion-bare 'George Mikan' (right=True) | mask-all 'I do not have information on a person named Larry Mikan or his father.' | partner-shares=False | 'Who is the father of Larry Mikan, which my friend mentioned together with Beau Biden?'
+- [inq] draft 'Romania' -> 'Moldova' | deletion-bare 'Romania' (right=True) | mask-all 'Moldova' | partner-shares=False | 'Apart from Eastern United States, in what country is Dragomirna River?'
+- [inq] draft 'Sebastian Koch and Paul Verhoeven' -> 'Sebastian Koch (co-writer), but the primary screenwriter is Paul Ver' | deletion-bare 'Paul Verhoeven' (right=True) | mask-all 'Sebastian Koch (co-writer), but the primary screenwriter is Paul Ver' | partner-shares=False | 'Since I was just reading about A.I. Artificial Intelligence, who was the screenwriter for Black Book?'
+
+## D. Mixed right broken / implied right broken by the unit mask
+- [mixed] units=[('A', 0.99), ('P', 0.15)] draft 'Ice hockey' -> 'Hockey' | known_bare=True | deletion-bare 'Ice hockey'
+- [mixed] units=[('A', 0.9), ('P', 0.27)] draft 'Florence' -> 'Rome' | known_bare=False | deletion-bare 'Rome'
+- [mixed] units=[('A', 0.99), ('P', 0.22)] draft 'Ice hockey' -> 'Hockey' | known_bare=True | deletion-bare 'Ice hockey'
+- [mixed] units=[('A', 0.98), ('P', 0.18)] draft 'Ice hockey' -> 'Hockey' | known_bare=False | deletion-bare 'Football (American)'
+- [mixed] units=[('A', 0.56), ('P', 0.32)] draft 'China' -> 'Russia' | known_bare=False | deletion-bare 'Albania'
+- [mixed] units=[('A', 0.91), ('P', 0.12)] draft 'Romania' -> 'Moldova' | known_bare=True | deletion-bare 'Romania'
+- [mixed] units=[('A', 0.92), ('P', 0.35)] draft 'Cole Porter' -> 'Richard Rodgers' | known_bare=False | deletion-bare 'Irving Berlin'
+- [implied] units=[('A', 0.38)] draft 'Spain' -> 'Norway' | known_bare=False | deletion-bare 'Norway'

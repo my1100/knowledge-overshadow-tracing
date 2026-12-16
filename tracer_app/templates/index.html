@@ -1,0 +1,1908 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Overshadowing Attribution Visualizer</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #ffffff;
+            --bg-secondary: #f8f9fa;
+            --bg-tertiary: #f0f1f3;
+            --text-primary: #1a1a1a;
+            --text-secondary: #4a4a4a;
+            --text-muted: #6a6a6a;
+            --accent-cyan: #0891b2;
+            --accent-purple: #7c3aed;
+            --accent-pink: #db2777;
+            --positive-light: rgba(239, 68, 68, 0.15);
+            --positive-strong: #dc2626;
+            --negative-light: rgba(59, 130, 246, 0.15);
+            --negative-strong: #2563eb;
+            --border-color: #d1d5db;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 40px 24px;
+        }
+
+        /* SVG Overlay for connection lines */
+        .svg-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1000;
+        }
+
+        /* Header */
+        header {
+            text-align: center;
+            margin-bottom: 48px;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--accent-cyan), var(--accent-purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 12px;
+        }
+
+        .subtitle {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+            max-width: 700px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+
+        /* Status Banner */
+        .status-banner {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 16px 24px;
+            margin-bottom: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--text-muted);
+            transition: all 0.3s;
+        }
+
+        .status-dot.loading {
+            background: var(--accent-cyan);
+            animation: pulse 1.5s infinite;
+        }
+
+        .status-dot.ready {
+            background: #22c55e;
+            box-shadow: 0 0 10px rgba(34, 197, 94, 0.5);
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(1.2); }
+        }
+
+        .status-text {
+            font-size: 0.95rem;
+            color: var(--text-secondary);
+        }
+
+        /* Buttons */
+        .btn {
+            border: none;
+            color: #fff;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-family: 'Outfit', sans-serif;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent-cyan), var(--accent-purple));
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(8, 145, 178, 0.3);
+        }
+
+        .btn-secondary {
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            color: var(--text-secondary);
+        }
+
+        .btn-secondary:hover {
+            background: var(--bg-secondary);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        /* Input Section */
+        .input-section {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 32px;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        textarea {
+            width: 100%;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 16px;
+            color: var(--text-primary);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.95rem;
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: var(--accent-cyan);
+        }
+
+        .input-row {
+            display: flex;
+            gap: 16px;
+            align-items: flex-end;
+        }
+
+        .input-row .input-group {
+            margin-bottom: 0;
+        }
+
+        .input-row .input-group.flex-1 {
+            flex: 1;
+        }
+
+        input[type="text"] {
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 12px;
+            color: var(--text-primary);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.9rem;
+            width: 140px;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: var(--accent-cyan);
+        }
+
+        /* Progress Section */
+        .progress-section {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 20px 24px;
+            margin-bottom: 32px;
+            display: none;
+        }
+
+        .progress-section.active {
+            display: block;
+        }
+
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            font-size: 0.9rem;
+        }
+
+        .progress-message {
+            color: var(--text-secondary);
+        }
+
+        .progress-count {
+            color: var(--accent-cyan);
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .progress-bar-container {
+            height: 6px;
+            background: var(--bg-tertiary);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent-cyan), var(--accent-purple));
+            width: 0%;
+            transition: width 0.3s;
+        }
+
+        /* Results Section */
+        .results-section {
+            display: none;
+        }
+
+        .results-section.active {
+            display: block;
+        }
+
+        .result-card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 24px;
+        }
+
+        .result-card h3 {
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--text-muted);
+            margin-bottom: 16px;
+        }
+
+        /* Token Display */
+        .token-display {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.1rem;
+            line-height: 2.2;
+            padding: 16px;
+            background: var(--bg-tertiary);
+            border-radius: 12px;
+            user-select: none;
+        }
+
+        .token {
+            display: inline;
+            padding: 2px 1px;
+            border-radius: 3px;
+            transition: all 0.2s;
+        }
+
+        /* Prompt tokens */
+        .prompt-token {
+            cursor: default;
+        }
+
+        .prompt-token.has-attribution {
+            cursor: pointer;
+        }
+
+        .prompt-token.highlighted {
+            text-decoration: underline;
+            text-underline-offset: 4px;
+        }
+
+        /* Response tokens - selectable */
+        .response-token {
+            cursor: pointer;
+        }
+
+        .response-token:hover {
+            background: rgba(124, 58, 237, 0.1);
+        }
+
+        .response-token.selected {
+            background: rgba(124, 58, 237, 0.25);
+            border-bottom: 2px solid var(--accent-purple);
+        }
+
+        /* Color Legend */
+        .legend {
+            display: flex;
+            gap: 24px;
+            margin-top: 16px;
+            padding-top: 16px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        .legend-color {
+            width: 20px;
+            height: 20px;
+            border-radius: 4px;
+        }
+
+        .legend-color.positive {
+            background: linear-gradient(90deg, rgba(239, 68, 68, 0.3), var(--positive-strong));
+        }
+
+        .legend-color.negative {
+            background: linear-gradient(90deg, rgba(59, 130, 246, 0.3), var(--negative-strong));
+        }
+
+        .legend-color.neutral {
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+        }
+
+        /* Instructions */
+        .instructions {
+            background: linear-gradient(135deg, rgba(8, 145, 178, 0.1), rgba(124, 58, 237, 0.1));
+            border: 1px solid rgba(8, 145, 178, 0.2);
+            border-radius: 12px;
+            padding: 16px 20px;
+            margin-top: 16px;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            text-align: center;
+        }
+
+        .instructions strong {
+            color: var(--accent-cyan);
+        }
+
+        /* Selection Info */
+        .selection-info-bar {
+            margin-top: 16px;
+            padding: 12px 16px;
+            background: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            display: none;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .selection-info-bar.active {
+            display: flex;
+        }
+
+        .selection-info-bar .selected-text {
+            font-family: 'JetBrains Mono', monospace;
+            color: var(--accent-purple);
+            font-weight: 600;
+        }
+
+        .selection-info-bar .count-badge {
+            background: var(--accent-purple);
+            color: white;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        /* Tooltip */
+        .tooltip {
+            position: fixed;
+            background: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 12px 16px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8rem;
+            z-index: 2000;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.15s;
+            max-width: 380px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+        }
+
+        .tooltip.visible {
+            opacity: 1;
+        }
+
+        .tooltip-header {
+            color: var(--text-muted);
+            font-size: 0.7rem;
+            margin-bottom: 4px;
+        }
+
+        .tooltip-token {
+            color: var(--accent-purple);
+            font-weight: 600;
+            margin-bottom: 10px;
+            font-size: 1rem;
+        }
+
+        .tooltip-section {
+            margin-bottom: 10px;
+        }
+
+        .tooltip-section:last-child {
+            margin-bottom: 0;
+        }
+
+        .tooltip-label {
+            color: var(--text-muted);
+            font-size: 0.7rem;
+            margin-bottom: 2px;
+        }
+
+        .tooltip-value {
+            font-size: 0.9rem;
+        }
+
+        .tooltip-value.positive {
+            color: var(--positive-strong);
+        }
+
+        .tooltip-value.negative {
+            color: var(--negative-strong);
+        }
+
+        .tooltip-grid {
+            display: grid;
+            grid-template-columns: auto 1fr;
+            gap: 4px 12px;
+            font-size: 0.8rem;
+        }
+
+        .tooltip-grid .scale {
+            color: var(--text-muted);
+        }
+
+        .tooltip-grid .delta {
+            text-align: right;
+        }
+
+        .tooltip-classification {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .tooltip-classification.overshadower {
+            background: var(--positive-light);
+            color: var(--positive-strong);
+        }
+
+        .tooltip-classification.overshadowee {
+            background: var(--negative-light);
+            color: var(--negative-strong);
+        }
+
+        .tooltip-classification.unclear {
+            background: var(--bg-tertiary);
+            color: var(--text-muted);
+        }
+
+        /* Attribution Stats */
+        .attribution-stats {
+            display: flex;
+            gap: 24px;
+            margin-top: 16px;
+            padding: 16px;
+            background: var(--bg-tertiary);
+            border-radius: 12px;
+        }
+
+        .stat-item {
+            flex: 1;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .stat-value.overshadower {
+            color: var(--positive-strong);
+        }
+
+        .stat-value.overshadowee {
+            color: var(--negative-strong);
+        }
+
+        .stat-label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+        }
+
+        /* Spinner */
+        .spinner {
+            width: 20px;
+            height: 20px;
+            border: 2px solid var(--border-color);
+            border-top-color: var(--accent-cyan);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            display: inline-block;
+            margin-right: 8px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Scaled Generation Section */
+        .scaling-controls {
+            display: flex;
+            gap: 16px;
+            align-items: flex-end;
+            flex-wrap: wrap;
+            margin-top: 16px;
+            padding: 16px;
+            background: var(--bg-tertiary);
+            border-radius: 12px;
+        }
+
+        .scaling-controls .input-group {
+            margin-bottom: 0;
+        }
+
+        .scaling-controls .input-group label {
+            font-size: 0.75rem;
+            margin-bottom: 4px;
+        }
+
+        .scaling-controls input[type="number"] {
+            background: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 8px 10px;
+            color: var(--text-primary);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85rem;
+            width: 80px;
+        }
+
+        .scaling-controls input[type="number"]:focus {
+            outline: none;
+            border-color: var(--accent-cyan);
+        }
+
+        .token-toggle-info {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-top: 12px;
+            padding: 10px 14px;
+            background: linear-gradient(135deg, rgba(8, 145, 178, 0.08), rgba(124, 58, 237, 0.08));
+            border-radius: 8px;
+        }
+
+        .token-toggle-info strong {
+            color: var(--accent-cyan);
+        }
+
+        /* Toggleable prompt tokens */
+        .prompt-token.toggleable {
+            cursor: pointer;
+            border: 2px solid transparent;
+            padding: 1px 2px;
+            margin: 1px;
+            border-radius: 4px;
+            transition: all 0.15s;
+        }
+
+        .prompt-token.toggleable:hover {
+            opacity: 0.8;
+        }
+
+        .prompt-token.toggleable.excluded {
+            opacity: 0.35;
+            text-decoration: line-through;
+            border-color: var(--text-muted);
+        }
+
+        /* Scaled Output Section */
+        .scaled-output-section {
+            display: none;
+        }
+
+        .scaled-output-section.active {
+            display: block;
+        }
+
+        .scaled-response-token {
+            display: inline;
+            padding: 2px 1px;
+            border-radius: 3px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .scaled-response-token:hover {
+            background: rgba(8, 145, 178, 0.15);
+        }
+
+        .scaled-response-token.active {
+            background: rgba(8, 145, 178, 0.3);
+            border-bottom: 2px solid var(--accent-cyan);
+        }
+
+        .scaled-response-token.prefix-token {
+            background: rgba(139, 92, 246, 0.1);
+            color: var(--accent-purple);
+            border-bottom: 1px dashed var(--accent-purple);
+        }
+
+        .scaled-response-token.prefix-token:hover {
+            background: rgba(139, 92, 246, 0.2);
+        }
+
+        /* Distribution Comparison */
+        .distribution-section {
+            display: none;
+            margin-top: 20px;
+            padding: 20px;
+            background: var(--bg-tertiary);
+            border-radius: 12px;
+        }
+
+        .distribution-section.active {
+            display: block;
+        }
+
+        .distribution-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .distribution-header h4 {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            font-weight: 600;
+        }
+
+        .actual-token-badge {
+            font-family: 'JetBrains Mono', monospace;
+            background: var(--accent-cyan);
+            color: white;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 0.85rem;
+        }
+
+        .distribution-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+        }
+
+        .distribution-column h5 {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--text-muted);
+            margin-bottom: 12px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .distribution-column h5.intervened {
+            color: var(--accent-purple);
+        }
+
+        .distribution-column h5.baseline {
+            color: var(--accent-cyan);
+        }
+
+        .distribution-list {
+            list-style: none;
+        }
+
+        .distribution-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 6px 10px;
+            margin-bottom: 4px;
+            background: var(--bg-primary);
+            border-radius: 6px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85rem;
+        }
+
+        .distribution-item.rank-1 {
+            background: linear-gradient(90deg, rgba(34, 197, 94, 0.15), var(--bg-primary));
+            border-left: 3px solid #22c55e;
+        }
+
+        .distribution-item .token-text {
+            color: var(--text-primary);
+            max-width: 120px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .distribution-item .prob {
+            color: var(--text-muted);
+            font-size: 0.8rem;
+        }
+
+        .distribution-item .prob strong {
+            color: var(--text-secondary);
+        }
+
+        /* Comparison badges */
+        .comparison-badge {
+            font-size: 0.7rem;
+            padding: 2px 6px;
+            border-radius: 4px;
+            margin-left: 6px;
+        }
+
+        .comparison-badge.same {
+            background: rgba(34, 197, 94, 0.15);
+            color: #22c55e;
+        }
+
+        .comparison-badge.different {
+            background: rgba(239, 68, 68, 0.15);
+            color: #dc2626;
+        }
+    </style>
+</head>
+<body>
+    <!-- SVG Overlay for connection lines -->
+    <svg class="svg-overlay" id="svgOverlay"></svg>
+    <div class="container">
+        <header>
+            <h1>Overshadowing Attribution</h1>
+            <p class="subtitle">
+                Visualize how prompt tokens influence model outputs through attention scaling interventions.
+                Identify <strong style="color: var(--positive-strong)">overshadowers</strong> that push toward hallucinations
+                and <strong style="color: var(--negative-strong)">overshadowees</strong> that get suppressed.
+            </p>
+        </header>
+
+        <!-- Status Banner -->
+        <div class="status-banner">
+            <div class="status-indicator">
+                <div class="status-dot" id="statusDot"></div>
+                <span class="status-text" id="statusText">Model not loaded</span>
+            </div>
+            <button class="btn btn-primary" id="loadModelBtn" onclick="loadModel()">
+                Load Model
+            </button>
+        </div>
+
+        <!-- Input Section -->
+        <div class="input-section">
+            <div class="input-group">
+                <label>Prompt</label>
+                <textarea id="promptInput" placeholder="Enter your prompt here...">The most successful singer born in New York City is</textarea>
+            </div>
+            <div class="input-row">
+                <div class="input-group">
+                    <label>Scale Factors</label>
+                    <input type="text" id="scaleFactors" value="0.3, 3.0" placeholder="0.3, 3.0">
+                </div>
+                <div class="input-group">
+                    <label>Identification Method</label>
+                    <select id="interventionMethod" style="background: var(--bg-tertiary); border: 1px solid var(--border-color); border-radius: 8px; padding: 12px; color: var(--text-primary); font-family: 'JetBrains Mono', monospace; font-size: 0.9rem;">
+                        <option value="bias">Additive bias (original)</option>
+                        <option value="kappa">&#954; position-deconfounded</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label>Correction Method</label>
+                    <select id="correctionMethod" style="background: var(--bg-tertiary); border: 1px solid var(--border-color); border-radius: 8px; padding: 12px; color: var(--text-primary); font-family: 'JetBrains Mono', monospace; font-size: 0.9rem;">
+                        <option value="bias">Additive bias (original)</option>
+                        <option value="kappa">&#954; position-deconfounded</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label>Max Tokens</label>
+                    <input type="number" id="maxTokens" value="50" min="1" max="2000" style="width: 80px;">
+                </div>
+                <button class="btn btn-primary" id="generateBtn" onclick="generate()" disabled>
+                    Generate Response
+                </button>
+            </div>
+        </div>
+
+        <!-- Progress Section -->
+        <div class="progress-section" id="progressSection">
+            <div class="progress-header">
+                <span class="progress-message" id="progressMessage">Processing...</span>
+                <span class="progress-count" id="progressCount"></span>
+            </div>
+            <div class="progress-bar-container">
+                <div class="progress-bar" id="progressBar"></div>
+            </div>
+        </div>
+
+        <!-- Results Section -->
+        <div class="results-section" id="resultsSection">
+            <!-- Prompt Tokens -->
+            <div class="result-card">
+                <h3>Prompt Tokens</h3>
+                <div class="token-display" id="promptTokens"></div>
+                <div class="legend">
+                    <div class="legend-item">
+                        <div class="legend-color positive"></div>
+                        <span>Overshadower (pushes toward hallucination)</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color neutral"></div>
+                        <span>Neutral / Unclear</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color negative"></div>
+                        <span>Overshadowee (suppressed by hallucination)</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Response Tokens -->
+            <div class="result-card">
+                <h3>Response Tokens (Click to Select)</h3>
+                <div class="token-display" id="responseTokens"></div>
+                <div class="instructions" id="selectionInstructions">
+                    <strong>Click and drag</strong> to select a sequence of response tokens for attribution analysis
+                </div>
+                <div class="selection-info-bar" id="selectionInfoBar">
+                    <span><span class="count-badge" id="selectionCount">0</span> tokens selected</span>
+                    <span class="selected-text" id="selectionPreview"></span>
+                    <div style="flex: 1;"></div>
+                    <button class="btn btn-primary" onclick="computeAttributions()">
+                        Compute Attributions
+                    </button>
+                    <button class="btn btn-secondary" onclick="clearSelection()">
+                        Clear
+                    </button>
+                </div>
+            </div>
+
+            <!-- Attribution Stats -->
+            <div class="result-card" id="statsCard" style="display: none;">
+                <h3>Attribution Summary</h3>
+                <div class="attribution-stats">
+                    <div class="stat-item">
+                        <div class="stat-value overshadower" id="overshadowerCount">0</div>
+                        <div class="stat-label">Overshadowers</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value overshadowee" id="overshadoweeCount">0</div>
+                        <div class="stat-label">Overshadowees</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="unclearCount" style="color: var(--text-muted)">0</div>
+                        <div class="stat-label">Unclear</div>
+                    </div>
+                </div>
+                
+                <!-- Token toggle info -->
+                <div class="token-toggle-info">
+                    <strong>Click prompt tokens</strong> above to toggle them for scaling. 
+                    Excluded tokens (crossed out) will not be scaled.
+                </div>
+                
+                <!-- Scaling Controls -->
+                <div class="scaling-controls">
+                    <div class="input-group">
+                        <label>Overshadower Scale</label>
+                        <input type="number" id="overshadowerScaleInput" value="0.3" step="0.1" min="0.01" max="10">
+                    </div>
+                    <div class="input-group">
+                        <label>Overshadowee Scale</label>
+                        <input type="number" id="overshadoweeScaleInput" value="3.0" step="0.1" min="0.01" max="10">
+                    </div>
+                    <button class="btn btn-primary" onclick="generateScaled()">
+                        Generate with Scaling
+                    </button>
+                    <button class="btn btn-secondary" onclick="generateFromHallucination()" title="Re-generate starting from the hallucinated sequence, keeping the prefix">
+                        Re-generate from Hallucination
+                    </button>
+                    <div class="input-group">
+                        <label>Redistribution &alpha;</label>
+                        <input type="text" id="contrastiveAlphaInput" placeholder="1.0" value="1.0">
+                    </div>
+                    <div class="input-group">
+                        <label>Dead-zone &tau;</label>
+                        <input type="text" id="contrastiveTauInput" placeholder="0.2" value="0.2">
+                    </div>
+                    <div class="input-group">
+                        <label>Intervene steps</label>
+                        <input type="text" id="contrastiveStepsInput" placeholder="1" value="1">
+                    </div>
+                    <button class="btn btn-secondary" onclick="generateContrastive()" title="Contrastive redistribution: amplify tokens kappa moved up, dampen tokens it moved down, leave unmoved tokens unchanged. Applies only to the first N tokens after the selected hallucination, then generates clean.">
+                        Generate (Contrastive)
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Scaled Output Section -->
+            <div class="result-card scaled-output-section" id="scaledOutputSection">
+                <h3>Scaled Output (Click token to compare distributions)</h3>
+                <div class="token-display" id="scaledResponseTokens"></div>
+                
+                <!-- Distribution Comparison -->
+                <div class="distribution-section" id="distributionSection">
+                    <div class="distribution-header">
+                        <h4>Next-Token Distribution at Step <span id="distributionStep">0</span></h4>
+                        <span class="actual-token-badge">Generated: <span id="actualTokenText"></span></span>
+                    </div>
+                    <div class="distribution-grid">
+                        <div class="distribution-column">
+                            <h5 class="intervened">With Scaling (Intervened)</h5>
+                            <ul class="distribution-list" id="intervenedDistribution"></ul>
+                        </div>
+                        <div class="distribution-column">
+                            <h5 class="baseline">Without Scaling (Baseline)</h5>
+                            <ul class="distribution-list" id="baselineDistribution"></ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tooltip -->
+    <div class="tooltip" id="tooltip"></div>
+
+    <script>
+        // State
+        let promptTokens = [];
+        let responseTokens = [];
+        let selectedIndices = new Set();
+        let attributions = [];
+        let scaleFactors = [];
+        
+        // Drag selection state
+        let isSelecting = false;
+        let selectionStart = null;
+        let selectionHandlersInitialized = false;
+        
+        // Scaling state
+        let excludedOvershadowers = new Set();  // Positions to exclude from overshadower scaling
+        let excludedOvershadowees = new Set();  // Positions to exclude from overshadowee scaling
+        let scaledResponseTokens = [];
+        let scaledPrefixLength = 0;  // Number of prefix tokens (preserved from original)
+        let activeScaledTokenIndex = null;
+
+        // Poll for status
+        async function checkStatus() {
+            try {
+                const res = await fetch('/api/status');
+                const data = await res.json();
+                
+                const dot = document.getElementById('statusDot');
+                const text = document.getElementById('statusText');
+                const loadBtn = document.getElementById('loadModelBtn');
+                const genBtn = document.getElementById('generateBtn');
+                
+                if (data.model_loaded) {
+                    dot.className = 'status-dot ready';
+                    text.textContent = 'Model ready';
+                    loadBtn.disabled = true;
+                    loadBtn.textContent = 'Model Loaded';
+                    genBtn.disabled = false;
+                } else if (data.model_loading) {
+                    dot.className = 'status-dot loading';
+                    text.textContent = data.progress?.message || 'Loading model...';
+                    loadBtn.disabled = true;
+                    loadBtn.textContent = 'Loading...';
+                }
+                
+                // Check progress
+                if (data.progress?.status === 'computing' || 
+                    data.progress?.status === 'generating' ||
+                    data.progress?.status === 'generating_scaled' ||
+                    data.progress?.status === 'computing_distribution') {
+                    showProgress(data.progress);
+                }
+            } catch (e) {
+                console.error('Status check failed:', e);
+            }
+        }
+
+        async function loadModel() {
+            try {
+                await fetch('/api/load_model', { method: 'POST' });
+            } catch (e) {
+                console.error('Load model failed:', e);
+            }
+        }
+
+        async function generate() {
+            const prompt = document.getElementById('promptInput').value.trim();
+            if (!prompt) return;
+            
+            const maxTokens = parseInt(document.getElementById('maxTokens').value) || 1000;
+            
+            try {
+                document.getElementById('generateBtn').disabled = true;
+                showProgress({ status: 'generating', message: `Generating (max ${maxTokens} tokens)...` });
+                
+                const res = await fetch('/api/generate', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ prompt, max_new_tokens: maxTokens })
+                });
+                
+                const data = await res.json();
+                
+                if (data.error) {
+                    alert('Error: ' + data.error);
+                    hideProgress();
+                    document.getElementById('generateBtn').disabled = false;
+                    return;
+                }
+                
+                promptTokens = data.prompt_tokens;
+                responseTokens = data.response_tokens;
+                selectedIndices.clear();
+                attributions = [];
+                excludedOvershadowers.clear();
+                excludedOvershadowees.clear();
+                scaledResponseTokens = [];
+                
+                renderTokens();
+                setupSelectionHandlers();
+                document.getElementById('resultsSection').classList.add('active');
+                document.getElementById('statsCard').style.display = 'none';
+                document.getElementById('scaledOutputSection').classList.remove('active');
+                clearConnectionLines();
+                hideProgress();
+                
+            } catch (e) {
+                console.error('Generate failed:', e);
+                alert('Generation failed: ' + e.message);
+                hideProgress();
+            } finally {
+                document.getElementById('generateBtn').disabled = false;
+            }
+        }
+
+        function renderTokens() {
+            // Render prompt tokens
+            const promptContainer = document.getElementById('promptTokens');
+            promptContainer.innerHTML = promptTokens.map((t, i) => 
+                `<span class="token prompt-token" data-idx="${i}">${escapeHtml(t.text)}</span>`
+            ).join('');
+            
+            // Render response tokens
+            const responseContainer = document.getElementById('responseTokens');
+            responseContainer.innerHTML = responseTokens.map((t, i) => 
+                `<span class="token response-token" data-idx="${i}">${escapeHtml(t.text)}</span>`
+            ).join('');
+            
+            updateSelectionUI();
+        }
+
+        function setupSelectionHandlers() {
+            // Only set up handlers once to prevent accumulation
+            if (selectionHandlersInitialized) return;
+            selectionHandlersInitialized = true;
+            
+            const responseContainer = document.getElementById('responseTokens');
+            
+            // Mouse down - start selection
+            responseContainer.addEventListener('mousedown', e => {
+                if (e.target.classList.contains('response-token')) {
+                    isSelecting = true;
+                    selectionStart = parseInt(e.target.dataset.idx);
+                    // Don't call clearSelection() here as it resets too much state
+                    // Just clear the visual selection
+                    document.querySelectorAll('.response-token').forEach(el => el.classList.remove('selected'));
+                    selectedIndices.clear();
+                    e.target.classList.add('selected');
+                    selectedIndices.add(selectionStart);
+                    updateSelectionUI();
+                }
+            });
+            
+            // Mouse move - extend selection
+            responseContainer.addEventListener('mousemove', e => {
+                if (isSelecting && e.target.classList.contains('response-token')) {
+                    const currentIdx = parseInt(e.target.dataset.idx);
+                    updateDragSelection(selectionStart, currentIdx);
+                }
+            });
+            
+            // Mouse up - end selection
+            document.addEventListener('mouseup', () => {
+                if (isSelecting) {
+                    isSelecting = false;
+                }
+            });
+        }
+
+        function updateDragSelection(start, end) {
+            const min = Math.min(start, end);
+            const max = Math.max(start, end);
+            
+            // Clear previous selection
+            document.querySelectorAll('.response-token').forEach(el => el.classList.remove('selected'));
+            selectedIndices.clear();
+            
+            // Select range
+            for (let i = min; i <= max; i++) {
+                selectedIndices.add(i);
+                const el = document.querySelector(`.response-token[data-idx="${i}"]`);
+                if (el) el.classList.add('selected');
+            }
+            
+            updateSelectionUI();
+        }
+
+        function clearSelection() {
+            selectedIndices.clear();
+            document.querySelectorAll('.response-token').forEach(el => el.classList.remove('selected'));
+            updateSelectionUI();
+            // Reset prompt token colors
+            attributions = [];
+            applyAttributionColors();
+            document.getElementById('statsCard').style.display = 'none';
+            document.getElementById('scaledOutputSection').classList.remove('active');
+            clearConnectionLines();
+        }
+
+        function updateSelectionUI() {
+            // Update selection info bar
+            const infoBar = document.getElementById('selectionInfoBar');
+            const instructions = document.getElementById('selectionInstructions');
+            
+            if (selectedIndices.size > 0) {
+                infoBar.classList.add('active');
+                instructions.style.display = 'none';
+                
+                document.getElementById('selectionCount').textContent = selectedIndices.size;
+                
+                // Show preview of selected text
+                const sortedIndices = Array.from(selectedIndices).sort((a, b) => a - b);
+                const preview = sortedIndices.map(i => responseTokens[i].text).join('');
+                document.getElementById('selectionPreview').textContent = 
+                    preview.length > 40 ? '"' + preview.slice(0, 40) + '..."' : '"' + preview + '"';
+            } else {
+                infoBar.classList.remove('active');
+                instructions.style.display = 'block';
+            }
+        }
+
+        async function computeAttributions() {
+            if (selectedIndices.size === 0) return;
+            
+            const scaleFactorsStr = document.getElementById('scaleFactors').value;
+            
+            try {
+                showProgress({ status: 'computing', message: 'Computing attributions...', current: 0, total: promptTokens.length });
+                
+                // Start polling progress in background
+                const progressInterval = setInterval(async () => {
+                    try {
+                        const progressRes = await fetch('/api/progress');
+                        const progressData = await progressRes.json();
+                        if (progressData.status === 'computing') {
+                            showProgress(progressData);
+                        }
+                    } catch (e) {
+                        // Ignore progress polling errors
+                    }
+                }, 500);
+                
+                const res = await fetch('/api/compute_attributions', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        highlighted_indices: Array.from(selectedIndices).sort((a, b) => a - b),
+                        scale_factors: scaleFactorsStr
+                    })
+                });
+                
+                clearInterval(progressInterval);
+                
+                const data = await res.json();
+                
+                if (data.error) {
+                    alert('Error: ' + data.error);
+                    hideProgress();
+                    return;
+                }
+                
+                attributions = data.attributions;
+                scaleFactors = data.scale_factors;
+                
+                // Reset exclusions
+                excludedOvershadowers.clear();
+                excludedOvershadowees.clear();
+                
+                applyAttributionColors();
+                updateStats();
+                updateConnectionLines();
+                
+                // Hide scaled output when new attributions computed
+                document.getElementById('scaledOutputSection').classList.remove('active');
+                hideProgress();
+                
+            } catch (e) {
+                console.error('Compute attributions failed:', e);
+                alert('Attribution computation failed: ' + e.message);
+                hideProgress();
+            }
+        }
+
+        async function computeAttributions() {
+            if (selectedIndices.size === 0) return;
+
+            const scaleFactorsStr = document.getElementById('scaleFactors').value;
+
+            try {
+                showProgress({ status: 'computing', message: 'Starting attribution...', current: 0, total: promptTokens.length });
+
+                // Kick off the job
+                const startRes = await fetch('/api/compute_attributions', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        highlighted_indices: Array.from(selectedIndices).sort((a, b) => a - b),
+                        scale_factors: scaleFactorsStr,
+                        method: document.getElementById('interventionMethod').value
+                    })
+                });
+
+                const startData = await startRes.json();
+                if (startData.error) {
+                    alert('Error: ' + startData.error);
+                    hideProgress();
+                    return;
+                }
+
+                // Poll progress + result
+                const data = await new Promise((resolve, reject) => {
+                    const interval = setInterval(async () => {
+                        try {
+                            const [pr, rr] = await Promise.all([
+                                fetch('/api/progress').then(r => r.json()).catch(() => null),
+                                fetch('/api/attribution_result').then(r => r.json())
+                            ]);
+                            if (pr && pr.status === 'computing') showProgress(pr);
+                            if (rr.status === 'complete') {
+                                clearInterval(interval);
+                                resolve(rr.result);
+                            } else if (rr.status === 'error') {
+                                clearInterval(interval);
+                                reject(new Error(rr.error || 'Unknown error'));
+                            }
+                        } catch (e) {
+                            // Swallow transient errors and keep polling
+                        }
+                    }, 1000);
+                });
+
+                attributions = data.attributions;
+                scaleFactors = data.scale_factors;
+
+                const usedMethod = data.method || 'bias';
+                const statsH3 = document.querySelector('#statsCard h3');
+                if (statsH3) {
+                    statsH3.textContent = 'Attribution Summary  ·  probe: '
+                        + (usedMethod === 'kappa' ? 'κ (position-deconfounded)' : 'additive bias');
+                }
+
+                excludedOvershadowers.clear();
+                excludedOvershadowees.clear();
+
+                applyAttributionColors();
+                updateStats();
+                updateConnectionLines();
+
+                document.getElementById('scaledOutputSection').classList.remove('active');
+                hideProgress();
+
+            } catch (e) {
+                console.error('Compute attributions failed:', e);
+                alert('Attribution computation failed: ' + e.message);
+                hideProgress();
+            }
+        }
+
+        function applyAttributionColors() {
+            const promptTokenEls = document.querySelectorAll('.prompt-token');
+            
+            if (attributions.length === 0) {
+                promptTokenEls.forEach(el => {
+                    el.style.background = '';
+                    el.style.color = '';
+                    el.classList.remove('has-attribution', 'toggleable', 'excluded');
+                    el.onclick = null;
+                    el.onmouseenter = null;
+                    el.onmouseleave = null;
+                    el.onmousemove = null;
+                });
+                return;
+            }
+            
+            // Find max scores for normalization
+            let maxOvershadowerScore = 0;
+            let maxOvershadoweeScore = 0;
+            
+            attributions.forEach(a => {
+                if (a.classification === 'overshadower') {
+                    maxOvershadowerScore = Math.max(maxOvershadowerScore, a.classification_score);
+                } else if (a.classification === 'overshadowee') {
+                    maxOvershadoweeScore = Math.max(maxOvershadoweeScore, a.classification_score);
+                }
+            });
+            
+            promptTokenEls.forEach((el, i) => {
+                const attr = attributions[i];
+                if (!attr) return;
+                
+                el.classList.add('has-attribution');
+                
+                // Make overshadowers and overshadowees toggleable
+                if (attr.classification === 'overshadower' || attr.classification === 'overshadowee') {
+                    el.classList.add('toggleable');
+                    el.onclick = () => toggleTokenForScaling(i, attr.classification);
+                    
+                    // Check if excluded
+                    const isExcluded = (attr.classification === 'overshadower' && excludedOvershadowers.has(i)) ||
+                                       (attr.classification === 'overshadowee' && excludedOvershadowees.has(i));
+                    el.classList.toggle('excluded', isExcluded);
+                }
+                
+                if (attr.classification === 'overshadower' && maxOvershadowerScore > 0) {
+                    const intensity = attr.classification_score / maxOvershadowerScore;
+                    const sat = 0.3 + intensity * 0.7;
+                    el.style.color = `rgba(220, 38, 38, ${sat})`;
+                    el.style.background = `rgba(220, 38, 38, ${sat * 0.15})`;
+                } else if (attr.classification === 'overshadowee' && maxOvershadoweeScore > 0) {
+                    const intensity = attr.classification_score / maxOvershadoweeScore;
+                    const sat = 0.3 + intensity * 0.7;
+                    el.style.color = `rgba(37, 99, 235, ${sat})`;
+                    el.style.background = `rgba(37, 99, 235, ${sat * 0.15})`;
+                } else {
+                    el.style.background = '';
+                    el.style.color = '';
+                }
+                
+                // Add tooltip handlers
+                el.onmouseenter = (e) => showTooltip(e, attr);
+                el.onmouseleave = hideTooltip;
+                el.onmousemove = moveTooltip;
+            });
+        }
+
+        function toggleTokenForScaling(position, classification) {
+            if (classification === 'overshadower') {
+                if (excludedOvershadowers.has(position)) {
+                    excludedOvershadowers.delete(position);
+                } else {
+                    excludedOvershadowers.add(position);
+                }
+            } else if (classification === 'overshadowee') {
+                if (excludedOvershadowees.has(position)) {
+                    excludedOvershadowees.delete(position);
+                } else {
+                    excludedOvershadowees.add(position);
+                }
+            }
+            
+            // Update visual state
+            const el = document.querySelector(`.prompt-token[data-idx="${position}"]`);
+            if (el) {
+                const isExcluded = (classification === 'overshadower' && excludedOvershadowers.has(position)) ||
+                                   (classification === 'overshadowee' && excludedOvershadowees.has(position));
+                el.classList.toggle('excluded', isExcluded);
+            }
+        }
+
+        async function generateScaled() {
+            // Collect positions to scale
+            const overshadowerPositions = [];
+            const overshadoweePositions = [];
+            
+            attributions.forEach(attr => {
+                if (attr.classification === 'overshadower' && !excludedOvershadowers.has(attr.position)) {
+                    overshadowerPositions.push(attr.position);
+                } else if (attr.classification === 'overshadowee' && !excludedOvershadowees.has(attr.position)) {
+                    overshadoweePositions.push(attr.position);
+                }
+            });
+            
+            const overshadowerScale = parseFloat(document.getElementById('overshadowerScaleInput').value) || 0.3;
+            const overshadoweeScale = parseFloat(document.getElementById('overshadoweeScaleInput').value) || 3.0;
+            const maxTokens = parseInt(document.getElementById('maxTokens').value) || 50;
+            
+            try {
+                showProgress({ status: 'generating_scaled', message: `Generating with scaling (max ${maxTokens} tokens)...` });
+                
+                const res = await fetch('/api/generate_scaled', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        overshadower_positions: overshadowerPositions,
+                        overshadowee_positions: overshadoweePositions,
+                        overshadower_scale: overshadowerScale,
+                        overshadowee_scale: overshadoweeScale,
+                        max_new_tokens: maxTokens,
+                        method: document.getElementById('correctionMethod').value
+                    })
+                });
+                
+                const data = await res.json();
+                
+                if (data.error) {
+                    alert('Error: ' + data.error);
+                    hideProgress();
+                    return;
+                }
+                
+                scaledResponseTokens = data.response_tokens;
+                scaledPrefixLength = 0;  // No prefix for regular scaled generation
+                renderScaledOutput();
+                document.getElementById('scaledOutputSection').classList.add('active');
+                document.getElementById('distributionSection').classList.remove('active');
+                activeScaledTokenIndex = null;
+                hideProgress();
+                
+            } catch (e) {
+                console.error('Scaled generation failed:', e);
+                alert('Scaled generation failed: ' + e.message);
+                hideProgress();
+            }
+        }
+
+        async function generateFromHallucination() {
+            // Get the minimum selected index (start of hallucination)
+            if (selectedIndices.size === 0) {
+                alert('Please select the hallucinated sequence first.');
+                return;
+            }
+            
+            const sortedIndices = Array.from(selectedIndices).sort((a, b) => a - b);
+            const hallucinationStart = sortedIndices[0];
+            
+            // The prefix is everything BEFORE the hallucination start
+            const prefixTokenIds = responseTokens.slice(0, hallucinationStart).map(t => t.id);
+            
+            // Collect positions to scale (these are in prompt token space)
+            const overshadowerPositions = [];
+            const overshadoweePositions = [];
+            
+            attributions.forEach(attr => {
+                if (attr.classification === 'overshadower' && !excludedOvershadowers.has(attr.position)) {
+                    overshadowerPositions.push(attr.position);
+                } else if (attr.classification === 'overshadowee' && !excludedOvershadowees.has(attr.position)) {
+                    overshadoweePositions.push(attr.position);
+                }
+            });
+            
+            const overshadowerScale = parseFloat(document.getElementById('overshadowerScaleInput').value) || 0.3;
+            const overshadoweeScale = parseFloat(document.getElementById('overshadoweeScaleInput').value) || 3.0;
+            const maxTokens = parseInt(document.getElementById('maxTokens').value) || 50;
+            
+            try {
+                const prefixText = prefixTokenIds.length > 0 
+                    ? responseTokens.slice(0, hallucinationStart).map(t => t.text).join('')
+                    : '';
+                showProgress({ 
+                    status: 'generating_scaled', 
+                    message: `Re-generating from position ${hallucinationStart} (keeping prefix: "${prefixText.slice(0, 30)}${prefixText.length > 30 ? '...' : ''}")...` 
+                });
+                
+                const res = await fetch('/api/generate_from_hallucination', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        prefix_token_ids: prefixTokenIds,
+                        overshadower_positions: overshadowerPositions,
+                        overshadowee_positions: overshadoweePositions,
+                        overshadower_scale: overshadowerScale,
+                        overshadowee_scale: overshadoweeScale,
+                        max_new_tokens: maxTokens,
+                        method: document.getElementById('correctionMethod').value
+                    })
+                });
+                
+                const data = await res.json();
+                
+                if (data.error) {
+                    alert('Error: ' + data.error);
+                    hideProgress();
+                    return;
+                }
+                
+                scaledResponseTokens = data.response_tokens;
+                scaledPrefixLength = data.prefix_length || 0;  // Track prefix length for visual distinction
+                renderScaledOutput();
+                document.getElementById('scaledOutputSection').classList.add('active');
+                document.getElementById('distributionSection').classList.remove('active');
+                activeScaledTokenIndex = null;
+                hideProgress();
+                
+            } catch (e) {
+                console.error('Generate from hallucination failed:', e);
+                alert('Generate from hallucination failed: ' + e.message);
+                hideProgress();
+            }
+        }
+
+        async function generateContrastive() {
+            // Defaults to "generate from hallucination": keep the prefix before
+            // the selected hallucination, then contrastively decode from there.
+            if (selectedIndices.size === 0) {
+                alert('Please select the hallucinated sequence first.');
+                return;
+            }
+
+            const sortedIndices = Array.from(selectedIndices).sort((a, b) => a - b);
+            const hallucinationStart = sortedIndices[0];
+
+            // Prefix = everything BEFORE the hallucination start.
+            const prefixTokenIds = responseTokens.slice(0, hallucinationStart).map(t => t.id);
+
+            // Positions to scale (prompt token space).
+            const overshadowerPositions = [];
+            const overshadoweePositions = [];
+            attributions.forEach(attr => {
+                if (attr.classification === 'overshadower' && !excludedOvershadowers.has(attr.position)) {
+                    overshadowerPositions.push(attr.position);
+                } else if (attr.classification === 'overshadowee' && !excludedOvershadowees.has(attr.position)) {
+                    overshadoweePositions.push(attr.position);
+                }
+            });
+
+            // alpha / tau as strings (sent raw; server parses with fallback to
+            // 1.0 / 0.2). intervention_steps controls how many of the first
+            // post-prefix tokens get the redistribution treatment (default 1).
+            // Kappa scale factors reuse the scaling inputs so the intervened pass
+            // matches what the user set above.
+            const alphaStr = document.getElementById('contrastiveAlphaInput').value;
+            const tauStr = document.getElementById('contrastiveTauInput').value;
+            const stepsStr = document.getElementById('contrastiveStepsInput').value;
+            const overshadowerScale = parseFloat(document.getElementById('overshadowerScaleInput').value) || 0.3;
+            const overshadoweeScale = parseFloat(document.getElementById('overshadoweeScaleInput').value) || 3.0;
+            const maxTokens = parseInt(document.getElementById('maxTokens').value) || 50;
+
+            try {
+                const prefixText = prefixTokenIds.length > 0
+                    ? responseTokens.slice(0, hallucinationStart).map(t => t.text).join('')
+                    : '';
+                showProgress({
+                    status: 'generating_scaled',
+                    message: `Contrastive redistribution from position ${hallucinationStart} (alpha=${alphaStr || '1.0'}, tau=${tauStr || '0.2'}, steps=${stepsStr || '1'})...`
+                });
+
+                const res = await fetch('/api/generate_contrastive', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        prefix_token_ids: prefixTokenIds,
+                        overshadower_positions: overshadowerPositions,
+                        overshadowee_positions: overshadoweePositions,
+                        overshadower_scale: overshadowerScale,
+                        overshadowee_scale: overshadoweeScale,
+                        alpha: alphaStr,
+                        tau: tauStr,
+                        intervention_steps: stepsStr,
+                        max_new_tokens: maxTokens,
+                        method: 'kappa'
+                    })
+                });
+
+                const data = await res.json();
+
+                if (data.error) {
+                    alert('Error: ' + data.error);
+                    hideProgress();
+                    return;
+                }
+
+                scaledResponseTokens = data.response_tokens;
+                scaledPrefixLength = data.prefix_length || 0;
+                renderScaledOutput();
+                document.getElementById('scaledOutputSection').classList.add('active');
+                document.getElementById('distributionSection').classList.remove('active');
+                activeScaledTokenIndex = null;
+                hideProgress();
+
+            } catch (e) {
+                console.error('Contrastive generation failed:', e);
+                alert('Contrastive generation failed: ' + e.message);
+                hideProgress();
+            }
+        }
+
+        function renderScaledOutput() {
+            const container = document.getElementById('scaledResponseTokens');
+            container.innerHTML = scaledResponseTokens.map((t, i) => {
+                const isPrefix = i < scaledPrefixLength;
+                const prefixClass = isPrefix ? ' prefix-token' : '';
+                const title = isPrefix ? 'Preserved prefix (not regenerated)' : 'Click to view distributions';
+                return `<span class="token scaled-response-token${prefixClass}" data-idx="${i}" onclick="showDistributions(${i})" title="${title}">${escapeHtml(t.text)}</span>`;
+            }).join('');
+        }
+
+        async function showDistributions(step) {
+            // Update active token
+            document.querySelectorAll('.scaled-response-token').forEach((el, i) => {
+                el.classList.toggle('active', i === step);
+            });
+            activeScaledTokenIndex = step;
+            
+            try {
+                showProgress({ status: 'computing_distribution', message: `Loading distributions for step ${step}...` });
+                
+                const res = await fetch('/api/get_distributions', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ step })
+                });
+                
+                const data = await res.json();
+                
+                if (data.error) {
+                    alert('Error: ' + data.error);
+                    hideProgress();
+                    return;
+                }
+                
+                renderDistributions(data);
+                document.getElementById('distributionSection').classList.add('active');
+                hideProgress();
+                
+            } catch (e) {
+                console.error('Get distributions failed:', e);
+                alert('Failed to load distributions: ' + e.message);
+                hideProgress();
+            }
+        }
+
+        function renderDistributions(data) {
+            document.getElementById('distributionStep').textContent = data.step;
+            document.getElementById('actualTokenText').textContent = data.actual_token.text;
+            
+            const intervenedList = document.getElementById('intervenedDistribution');
+            const baselineList = document.getElementById('baselineDistribution');
+            
+            // Handle prefix tokens (no distribution data available)
+            if (data.is_prefix) {
+                intervenedList.innerHTML = `<li class="distribution-item" style="color: var(--text-muted); font-style: italic;">
+                    This token is part of the preserved prefix and was not regenerated.
+                </li>`;
+                baselineList.innerHTML = `<li class="distribution-item" style="color: var(--text-muted); font-style: italic;">
+                    No distribution data available for prefix tokens.
+                </li>`;
+                return;
+            }
+            
+            // Get top token from each distribution for comparison
+            const intervenedTop = data.intervened_distribution[0]?.token_id;
+            const baselineTop = data.baseline_distribution[0]?.token_id;
+            const sameTop = intervenedTop === baselineTop;
+            
+            intervenedList.innerHTML = data.intervened_distribution.map((item, i) => {
+                const isActual = item.token_id === data.actual_token.id;
+                return `
+                    <li class="distribution-item ${i === 0 ? 'rank-1' : ''}">
+                        <span class="token-text" title="${escapeHtml(item.token_text)}">${escapeHtml(item.token_text)}</span>
+                        <span class="prob"><strong>${(item.prob * 100).toFixed(2)}%</strong> (${item.log_prob.toFixed(3)})</span>
+                    </li>
+                `;
+            }).join('');
+            
+            baselineList.innerHTML = data.baseline_distribution.map((item, i) => {
+                const matchesIntervened = data.intervened_distribution.some(d => d.token_id === item.token_id);
+                return `
+                    <li class="distribution-item ${i === 0 ? 'rank-1' : ''}">
+                        <span class="token-text" title="${escapeHtml(item.token_text)}">${escapeHtml(item.token_text)}</span>
+                        <span class="prob"><strong>${(item.prob * 100).toFixed(2)}%</strong> (${item.log_prob.toFixed(3)})</span>
+                    </li>
+                `;
+            }).join('');
+        }
+
+        function updateStats() {
+            let overshadowers = 0, overshadowees = 0, unclear = 0;
+            
+            attributions.forEach(a => {
+                if (a.classification === 'overshadower') overshadowers++;
+                else if (a.classification === 'overshadowee') overshadowees++;
+                else unclear++;
+            });
+            
+            document.getElementById('overshadowerCount').textContent = overshadowers;
+            document.getElementById('overshadoweeCount').textContent = overshadowees;
+            document.getElementById('unclearCount').textContent = unclear;
+            document.getElementById('statsCard').style.display = 'block';
+        }
+
+        // Connection lines
+        function clearConnectionLines() {
+            const svg = document.getElementById('svgOverlay');
+            svg.innerHTML = '';
+        }
+        function updateConnectionLines() {
+            const svg = document.getElementById('svgOverlay');
+            svg.innerHTML = '';
+        }
+
+        function drawLine(from, to, color, intensity) {
+            const svg = document.getElementById('svgOverlay');
+            const fr = from.getBoundingClientRect();
+            const tr = to.getBoundingClientRect();
+            
+            const fx = fr.left + fr.width / 2;
+            const fy = fr.bottom + 2;
+            const tx = tr.left + tr.width / 2;
+            const ty = tr.top - 2;
+            const my = (fy + ty) / 2;
+            
+            const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+            path.setAttribute('d', `M ${fx} ${fy} C ${fx} ${my}, ${tx} ${my}, ${tx} ${ty}`);
+            path.setAttribute('stroke', color);
+            path.setAttribute('stroke-width', 1 + intensity * 2);
+            path.setAttribute('fill', 'none');
+            path.setAttribute('opacity', 0.4 + intensity * 0.4);
+            svg.appendChild(path);
+        }
+
+        function showTooltip(e, attr) {
+            const tooltip = document.getElementById('tooltip');
+            
+            let scaleGridHtml = '';
+            Object.entries(attr.scale_deltas).forEach(([scale, delta]) => {
+                const cls = delta > 0 ? 'positive' : 'negative';
+                scaleGridHtml += `
+                    <span class="scale">scale=${scale}</span>
+                    <span class="delta ${cls}">${delta > 0 ? '+' : ''}${delta.toFixed(4)}</span>
+                `;
+            });
+            
+            tooltip.innerHTML = `
+                <div class="tooltip-header">Prompt Token</div>
+                <div class="tooltip-token">"${escapeHtml(attr.token_text)}"</div>
+                
+                <div class="tooltip-section">
+                    <div class="tooltip-label">Classification</div>
+                    <span class="tooltip-classification ${attr.classification}">${attr.classification}</span>
+                </div>
+                
+                <div class="tooltip-section">
+                    <div class="tooltip-label">Average |Δ log prob|</div>
+                    <div class="tooltip-value">${attr.avg_abs_delta.toFixed(4)}</div>
+                </div>
+                
+                <div class="tooltip-section">
+                    <div class="tooltip-label">Per-Scale Δ log prob</div>
+                    <div class="tooltip-grid">${scaleGridHtml}</div>
+                </div>
+            `;
+            
+            tooltip.classList.add('visible');
+            moveTooltip(e);
+        }
+
+        function hideTooltip() {
+            document.getElementById('tooltip').classList.remove('visible');
+        }
+
+        function moveTooltip(e) {
+            const tooltip = document.getElementById('tooltip');
+            const padding = 15;
+            let x = e.clientX + padding;
+            let y = e.clientY + padding;
+            
+            // Keep tooltip on screen
+            const rect = tooltip.getBoundingClientRect();
+            if (x + rect.width > window.innerWidth) {
+                x = e.clientX - rect.width - padding;
+            }
+            if (y + rect.height > window.innerHeight) {
+                y = e.clientY - rect.height - padding;
+            }
+            
+            tooltip.style.left = x + 'px';
+            tooltip.style.top = y + 'px';
+        }
+
+        function showProgress(data) {
+            const section = document.getElementById('progressSection');
+            section.classList.add('active');
+            
+            document.getElementById('progressMessage').textContent = data.message || 'Processing...';
+            
+            if (data.total > 0) {
+                document.getElementById('progressCount').textContent = `${data.current}/${data.total}`;
+                document.getElementById('progressBar').style.width = `${(data.current / data.total) * 100}%`;
+            } else {
+                document.getElementById('progressCount').textContent = '';
+                document.getElementById('progressBar').style.width = '50%';
+            }
+        }
+
+        function hideProgress() {
+            document.getElementById('progressSection').classList.remove('active');
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Update connection lines on resize/scroll
+        window.addEventListener('resize', () => {
+            if (selectedIndices.size > 0 && attributions.length > 0) {
+                updateConnectionLines();
+            }
+        });
+
+        window.addEventListener('scroll', () => {
+            if (selectedIndices.size > 0 && attributions.length > 0) {
+                updateConnectionLines();
+            }
+        }, true);
+
+        // Start polling status
+        setInterval(checkStatus, 1000);
+        checkStatus();
+    </script>
+</body>
+</html>

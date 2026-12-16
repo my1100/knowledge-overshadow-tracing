@@ -1,0 +1,8 @@
+Qwen/Qwen3.5-35B-A3B: params 36.0B, gated False, arch Qwen3_5MoeForConditionalGeneration
+Qwen/Qwen3.5-122B-A10B: params 125.1B, gated False, arch Qwen3_5MoeForConditionalGeneration
+allenai/Olmo-3.1-32B-Instruct: params 32.2B, gated False, arch Olmo3ForCausalLM
+allenai/Olmo-3-32B-Instruct -> Invalid username or password.
+Qwen/Qwen3-32B: params 32.8B, gated False, arch Qwen3ForCausalLM
+meta-llama/Llama-3.3-70B-Instruct: params 70.6B, gated manual, arch LlamaForCausalLM
+google/gemma-3-27b-it: params 27.4B, gated manual, arch Gemma3ForConditionalGeneration
+mistralai/Mistral-Small-3.2-24B-Instruct-2506: params 24.0B, gated False, arch Mistral3ForConditionalGeneration

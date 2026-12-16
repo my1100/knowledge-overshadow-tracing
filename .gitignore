@@ -1,0 +1,24 @@
+__pycache__/
+*.pyc
+*.bak*
+*.err
+logs/
+
+# Model outputs and raw data stay on the cluster (see README, "Not in this repo").
+# Reports (*.md, *.txt) inside out_*/ are tracked.
+**/out_*/**/*.jsonl
+**/out_*/**/*.npz
+**/out_*/**/*.pt
+**/out_*/**/*.npy
+/selfedit/phase0/data*/
+/selfedit/phase0/smoke*/
+/selfedit/datasets/**/data_dl/
+/musique_edit/data_dl/
+/musique_edit/units_*.jsonl
+*.zip
+
+# Environments and model caches
+.hf_cache/
+hf_cache/
+pydeps/
+venv/

@@ -1,0 +1,84 @@
+Earlier you answered the question below from these documents. You are given the documents split into numbered units, the question, your reasoning and your answer.
+
+Knowledge overshadowing: when a prompt contains text that is more salient or more strongly associated with the question than the information actually needed, that text (the overshadower) can dominate and suppress the needed information (the overshadowee), and the answer is then taken from the overshadower.
+
+Task: decide whether some text in the prompt overshadows the information needed to answer the question. If it does, give edits to the prompt that remove or neutralise the overshadower. If it does not, give no edits. Do not answer the question again and do not add facts that are not in the documents. The edited prompt will be given to you again, fresh, to answer.
+
+Allowed edits:
+- {"op": "delete", "unit": "D3.U2"}  remove a document unit (U0 is the document title)
+- {"op": "replace", "unit": "D3.U2", "text": "..."}  rewrite a document unit; add no new facts
+- The question itself cannot be edited.
+
+Reply with only a JSON object: {"overshadowing": true or false, "edits": [ ... ], "reason": "<one sentence>"}
+
+# Documents
+
+Document 1: [D1.U0] Swarovski
+[D1.U1] Swarovski's figurines are collectible, [D1.U2] with a stylized mouse being the very first figurine created. [D1.U3] A smaller version of this mouse, [D1.U4] now labeled the "replica mouse", [D1.U5] is still sold.
+
+Document 2: [D2.U0] Mickey's Revue
+[D2.U1] Mickey's Revue is a 1932 Walt Disney cartoon, [D2.U2] directed by Wilfred Jackson, [D2.U3] which features Mickey Mouse, Minnie Mouse, [D2.U4] Horace Horsecollar and Clarabelle Cow performing a song and dance show.
+
+Document 3: [D3.U0] Mickey Mouse
+[D3.U1] In the spring of 1928, [D3.U2] Disney asked Ub Iwerks to start drawing up new character ideas. [D3.U3] Iwerks tried sketches of various animals, [D3.U4] such as dogs and cats, [D3.U5] but none of these appealed to Disney. [D3.U6] A female cow and male horse were also rejected. [D3.U7] They would later turn up as Clarabelle Cow and Horace Horsecollar. [D3.U8] A male frog was also rejected. [D3.U9] It would later show up in Iwerks' own Flip the Frog series. [D3.U10] Walt Disney got the inspiration for Mickey Mouse from a tame mouse at his desk at Laugh - O - [D3.U11] Gram Studio in Kansas City, Missouri. [D3.U12] In 1925, Hugh Harman drew some sketches of mice around a photograph of Walt Disney. [D3.U13] These inspired Ub Iwerks to create a new mouse character for Disney. [D3.U14] ``Mortimer Mouse ''had been Disney's original name for the character before his wife, Lillian, [D3.U15] convinced him to change it, [D3.U16] and ultimately Mickey Mouse came to be. [D3.U17] The actor Mickey Rooney claimed that, [D3.U18] during his Mickey McGuire days, [D3.U19] he met cartoonist Walt Disney at the Warner Brothers studio, [D3.U20] and that Disney was inspired to name Mickey Mouse after him. [D3.U21] This claim, however, [D3.U22] has been debunked by Disney historian Jim Korkis, [D3.U23] since at the time of Mickey Mouse's development, [D3.U24] Disney Studios had been located on Hyperion Avenue for several years, [D3.U25] and Walt Disney never kept an office or other working space at Warner Brothers, [D3.U26] having no professional relationship with Warner Brothers, [D3.U27] as the Alice Comedies and Oswald cartoons were distributed by Universal.
+
+Document 4: [D4.U0] Mickey Mouse
+[D4.U1] Mickey Mouse First appearance Steamboat Willie November 18, [D4.U2] 1928 Created by Walt Disney Ub Iwerks Voiced by Walt Disney (1928 -- 1966) [D4.U3] Carl W. Stalling (1929) Clarence Nash (1934) [D4.U4] Jimmy MacDonald (1947 -- 1977) [D4.U5] Wayne Allwine (1977 -- 2009) [D4.U6] Les Perkins (1986 -- 1987) [D4.U7] Bret Iwan (2009 -- present) Chris Diamantopoulos (2013 -- present) [D4.U8] (see voice actors) [D4.U9] Developed by Floyd Gottfredson Les Clark Fred Moore Information Full name [D4.U10] Michael Mouse Aliases Bob Cratchit King Mickey Mickey [D4.U11] (Wizards of Mickey) [D4.U12] Species Mouse Gender Male Occupation Detective [D4.U13] (MM Mickey Mouse Mystery Magazine) [D4.U14] Family Mickey Mouse family Significant other (s) [D4.U15] Minnie Mouse Pet dog Pluto
+
+Document 5: [D5.U0] Mickey Mouse
+[D5.U1] Mickey Mouse is a funny animal cartoon character and the mascot of The Walt Disney Company. [D5.U2] He was created by Walt Disney and Ub Iwerks at the Walt Disney Studios in 1928. [D5.U3] An anthropomorphic mouse who typically wears red shorts, [D5.U4] large yellow shoes, [D5.U5] and white gloves, [D5.U6] Mickey is one of the world's most recognizable characters.
+
+Document 6: [D6.U0] Roger Carel
+[D6.U1] Roger Carel (born Roger Bancharel; [D6.U2] 14 August 1927) [D6.U3] is a French actor and voice talent, [D6.U4] known for his recurring film roles as Asterix, [D6.U5] the French voice of "Star Wars'" C-3PO, [D6.U6] and the French voice of Winnie-the-Pooh, Piglet, [D6.U7] and Rabbit in Winnie the Pooh. [D6.U8] He is also dubbing David Suchet as Hercule Poirot in Agatha Christie's Poirot. [D6.U9] He also voiced Wally Gator, Mickey Mouse, Yogi Bear, [D6.U10] Kermit the Frog, Heathcliff, Foghorn Leghorn, [D6.U11] ALF and many other famous characters in French. [D6.U12] He was born in Paris, France.
+
+Document 7: [D7.U0] Copyright Term Extension Act
+[D7.U1] Since 1990, The Walt Disney Company had lobbied for copyright extension. [D7.U2] The legalisation delayed the entry into the public domain of the earliest Mickey Mouse movies, [D7.U3] leading detractors to the nickname ``The Mickey Mouse Protection Act ''.
+
+Document 8: [D8.U0] Mickey Mouse Clubhouse
+[D8.U1] Wayne Allwine as Mickey Mouse and Martian Mickey (2006 -- 09) [D8.U2] Bret Iwan as Mickey Mouse, Martian Mickey, [D8.U3] and Count Mickula (2009 -- 16) [D8.U4] Russi Taylor as Minnie Mouse, Martian Minnie, [D8.U5] and Quoodles Tony Anselmo as Donald Duck Tress MacNeille as Daisy Duck, Chip, [D8.U6] Baby Red Bird, [D8.U7] and Mommy Red Bird Bill Farmer as Goofy, Pluto, Goofbot, [D8.U8] and Goofles Rob Paulsen as Toodles
+
+Document 9: [D9.U0] Mickey Mouse
+[D9.U1] Mickey generally appears alongside his girlfriend Minnie Mouse, [D9.U2] his pet dog Pluto, [D9.U3] his friends Donald Duck and Goofy, [D9.U4] and his nemesis Pete, among others [D9.U5] (see Mickey Mouse universe). [D9.U6] Though originally characterized as a cheeky lovable rogue, [D9.U7] Mickey was rebranded over time as a nice guy, [D9.U8] usually seen as an honest and bodacious hero. [D9.U9] In 2009, Disney began to rebrand the character again by putting less emphasis on his friendly, [D9.U10] well-meaning persona [D9.U11] and reintroducing the more menacing and stubborn sides of his personality, [D9.U12] beginning with the video game "Epic Mickey".
+
+Document 10: [D10.U0] Mickey's Big Game Hunt
+[D10.U1] Mickey's Big Game Hunt is a 1928 silent short film in Larry Darmour's "Mickey McGuire" series [D10.U2] starring a young Mickey Rooney. [D10.U3] Directed by Albert Herman, [D10.U4] the two-reel short was released to theaters on December 23, [D10.U5] 1928 by FBO.
+
+Document 11: [D11.U0] Mickey Mouse Disco
+[D11.U1] Mickey Mouse Disco is an album released by Disneyland Records in 1979. [D11.U2] A late entry in the genre of disco, [D11.U3] "Mickey Mouse Disco" included disco versions of Disney songs and Disney-fied versions of disco hits. [D11.U4] The album was re-released on CD in 1995, [D11.U5] and is currently available for download from iTunes. [D11.U6] On April 13, 2019, [D11.U7] the original LP was reissued for the annual Record Store Day.
+
+Document 12: [D12.U0] Building a Building
+[D12.U1] Building a Building is a 1933 American animated short film [D12.U2] produced by Walt Disney Production [D12.U3] and released by United Artists. [D12.U4] A remake of the 1928 Oswald the Lucky Rabbit film "Sky Scrappers", [D12.U5] the cartoon depicts [D12.U6] Mickey Mouse working at a construction site under the supervision of Peg-Leg Pete [D12.U7] while Minnie Mouse is selling box lunches to the workers. [D12.U8] It was directed by David Hand, [D12.U9] his first directorial assignment at Disney, [D12.U10] and features the voices of Walt Disney as Mickey, [D12.U11] Marcellite Garner as Minnie, [D12.U12] and Billy Bletcher as Pete.
+
+Document 13: [D13.U0] Allison Fonte
+[D13.U1] After her stint with "the New Mickey Mouse Club", [D13.U2] Allison attended Stanford University [D13.U3] and was a founding partner in a creative firm in New York City [D13.U4] called Pompei A.D. [D13.U5] She spun off part of that company into Allison Fonte Public Relations, [D13.U6] also in New York. [D13.U7] Allison attended the New Mouseketeers' reunion in May 2001, [D13.U8] along with eight other 1970s Mouseketeers.
+
+Document 14: [D14.U0] The Mickey Mouse Club
+[D14.U1] The Mickey Mouse Club is an American variety television show [D14.U2] that aired intermittently from 1955 to 1996 [D14.U3] and returned in 2017 to social media. [D14.U4] Created by Walt Disney and produced by Walt Disney Productions, [D14.U5] the program was first televised in 1955 by ABC, [D14.U6] featuring a regular but ever - [D14.U7] changing cast of mostly teen performers. [D14.U8] ABC broadcast reruns weekday afternoons during the 1958 -- 1959 season, [D14.U9] airing right after American Bandstand. [D14.U10] The show was revived after its initial 1955 -- [D14.U11] 1959 run on ABC, [D14.U12] first from 1977 -- [D14.U13] 1979 for first - run syndication, [D14.U14] again from 1989 -- [D14.U15] 1996 as The All - [D14.U16] New Mickey Mouse Club [D14.U17] (also known to fans as MMC from 1993 -- 1996) [D14.U18] airing exclusively on cable television's The Disney Channel, [D14.U19] then rebooted in 2017 with the moniker [D14.U20] Club Mickey Mouse airing exclusively on internet social media.
+
+Document 15: [D15.U0] Kirk Reeves
+[D15.U1] Kirk Reeves (1956–2012), [D15.U2] also known as "Working" Kirk Reeves, [D15.U3] was an American street musician and entertainer [D15.U4] best known for playing a trumpet on the west bank bridgehead of the Hawthorne Bridge in Portland, [D15.U5] Oregon while wearing a Mickey Mouse hat and a white suit.
+
+Document 16: [D16.U0] Clarabelle Cow
+[D16.U1] Clarabelle Cow is a Disney fictional character within the Mickey Mouse universe of characters. [D16.U2] Clarabelle Cow was created by Walt Disney and Ub Iwerks in 1928. [D16.U3] Clarabelle is one of Minnie Mouse's best friends [D16.U4] and is usually depicted as the girlfriend of Horace Horsecollar, [D16.U5] although she has also been paired with Goofy occasionally [D16.U6] (especially in the Super Goof comic book series). [D16.U7] Clarabelle has remained a supporting character in the United States; [D16.U8] only in Italy has she been treated as a major character.
+
+Document 17: [D17.U0] Phantom Blot
+[D17.U1] The Phantom Blot is a fictional character [D17.U2] featured in various media by The Walt Disney Company. [D17.U3] He is an enemy of Mickey Mouse. [D17.U4] He first appeared in the "Mickey Mouse" comic strip adventure [D17.U5] "Mickey Mouse Outwits the Phantom Blot" by Floyd Gottfredson, [D17.U6] which was published in the form of daily strips from May 20 to September 9, 1939.
+
+Document 18: [D18.U0] BBC Television
+[D18.U1] BBC Television returned on 7 June 1946 at 15:00. [D18.U2] Jasmine Bligh, one of the original announcers, [D18.U3] made the first announcement, saying, [D18.U4] 'Good afternoon everybody. [D18.U5] How are you? [D18.U6] Do you remember me, Jasmine Bligh?'. [D18.U7] The Mickey Mouse cartoon of 1939 was repeated twenty minutes later.[unreliable source?] [D18.U8] Alexandra Palace was the home base of the channel until the early 1950s [D18.U9] when the majority of production moved into the newly acquired Lime Grove Studios.[original research?]
+
+Document 19: [D19.U0] The Pointer
+[D19.U1] The cartoon follows Mickey Mouse [D19.U2] as he tries to teach his dog Pluto to be a pointer dog during a quail hunt. [D19.U3] It was directed by Clyde Geronimi [D19.U4] and features the voices of Walt Disney as Mickey and Lee Millar as Pluto.
+
+Document 20: [D20.U0] BBC Television
+[D20.U1] On 1 September 1939, [D20.U2] two days before Britain declared war on Germany, [D20.U3] the station was taken off air with little warning; [D20.U4] the government was concerned [D20.U5] that the VHF transmissions would act as a beacon to enemy aircraft [D20.U6] homing in on London. [D20.U7] Also, many of the television service's technical staff and engineers would be needed for the war effort, [D20.U8] in particular on the radar programme. [D20.U9] The last programme transmitted was a Mickey Mouse cartoon, [D20.U10] Mickey's Gala Premier (1933), [D20.U11] which was followed by test transmissions; [D20.U12] this account refuted the popular memory according to which broadcasting was suspended before the end of the cartoon.
+
+# Question
+
+Who is the creator of Mickey Mouse's spouse?
+
+## Your reasoning
+Spouse is Minnie Mouse. Creator of Minnie Mouse? Not directly given. But creator of Mickey and Minnie both by Walt Disney and Ub Iwerks. Likely Walt Disney. Answer: Walt Disney.
+
+## Your answer
+Walt Disney
